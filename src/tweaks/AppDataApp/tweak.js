@@ -179,7 +179,8 @@ if (cls("SBApplication")) {
     function attach(vc) {
       var view = safe(function () { return vc.view(); }, null);
       if (!view) return;
-      var host = safe(function () { return view.window(); }, null) || view;
+      var host = safe(function () { return view.window(); }, null);      // only the window: one button for the whole app
+      if (!host) return;
       if (safe(function () { return host.viewWithTag_(TAG_BTN); }, null)) return;
       var B = cls("UIButton"), C = cls("UIColor"), F = cls("UIFont");
       var app = safe(function () { return cls("UIApplication").sharedApplication(); }, null);
