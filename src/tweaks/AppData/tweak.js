@@ -60,13 +60,15 @@ if (!cls("SBIconView")) {
 
   var h3 = hook("+SBHIconViewApplicationShortcutsContextMenuProvider", "shouldActivateApplicationShortcutItem:atIndex:forIconView:", function (self, orig, item, index, iconView) {
     if (!isOurs(item)) return orig();
-    try { openPanel(iconView); } catch (e) { log("AppData: panel failed:", String(e)); }
+    try { openPanel(iconView, ""); } catch (e) { log("AppData: panel failed:", String(e)); }
     return false;                 // handled: SpringBoard must not try to launch anything
   });
 
+  // iOS 27: this method is the only one of the two that exists, and it carries the bundle id of the icon's app as
+  // its second argument, which saves looking it up on SBIconView (its old accessors are gone).
   var h4 = hook("+SBHIconViewApplicationShortcutsContextMenuProvider", "activateShortcut:withBundleIdentifier:forIconView:", function (self, orig, item, bid, iconView) {
     if (!isOurs(item)) return orig();
-    try { openPanel(iconView); } catch (e) { log("AppData: panel failed:", String(e)); }
+    try { openPanel(iconView, bid); } catch (e) { log("AppData: panel failed:", String(e)); }
     return 1;                     // handled: a void hook that returns nothing would call the original
   });
 
@@ -127,7 +129,11 @@ if (!cls("SBIconView")) {
     var tries = [
       function () { return iconView.applicationBundleIdentifier(); },
       function () { return iconView.icon().applicationBundleIdentifier(); },
-      function () { return iconView.icon().bundleIdentifier(); }
+      function () { return iconView.icon().bundleIdentifier(); },
+      function () { return iconView.icon().application().bundleIdentifier(); },
+      function () { return iconView.icon().application().bundleIdentifier; },
+      function () { return iconView.icon().uniqueIdentifier(); },
+      function () { return iconView.icon().applicationBundleID(); }
     ];
     for (var i = 0; i < tries.length; i++) {
       var v = safe(tries[i], null);
@@ -136,7 +142,7 @@ if (!cls("SBIconView")) {
     return "";
   }
 
-  function openPanel(iconView) {
+  function openPanel(iconView, bidFromMenu) {
     var win = safe(function () { return iconView.window(); }, null);
     if (!win) win = safe(function () { return cls("UIApplication").sharedApplication().keyWindow(); }, null);
     if (!win) { log("AppData: no window for the icon"); return; }
@@ -144,6 +150,7 @@ if (!cls("SBIconView")) {
     if (old) safe(function () { old.removeFromSuperview(); });
 
     var bid = bundleIDForIcon(iconView);
+    if (!bid && typeof bidFromMenu === "string" && bidFromMenu.length) bid = bidFromMenu;   // iOS 27: the menu knows it
     if (!bid) { log("AppData: the icon has no bundle id"); return; }
     var app = appFor(bid);
 
