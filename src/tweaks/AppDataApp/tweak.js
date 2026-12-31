@@ -176,15 +176,14 @@ if (cls("SBApplication")) {
     }
 
     // ---------------- the floating button ----------------
-    function attach(vc) {
-      var view = safe(function () { return vc.view(); }, null);
-      if (!view) return;
-      var host = safe(function () { return view.window(); }, null);      // only the window: one button for the whole app
-      if (!host) return;
-      if (safe(function () { return host.viewWithTag_(TAG_BTN); }, null)) return;
+    // Every call on an object of the app is executed on its main queue (the main pump), so the button can be put on
+    // the window from here as well as from a hook.
+    function attachWindow(host) {
+      if (!host) return false;
+      if (safe(function () { return host.viewWithTag_(TAG_BTN); }, null)) return false;
       var B = cls("UIButton"), C = cls("UIColor"), F = cls("UIFont");
       var app = safe(function () { return cls("UIApplication").sharedApplication(); }, null);
-      if (!B || !C || !F || !app) return;
+      if (!B || !C || !F || !app) return false;
       var r = safe(function () { return cls("UIScreen").mainScreen().bounds(); }, null);
       var W = r ? r[2] : device.width, H = r ? r[3] : device.height;
       var btn = B.buttonWithType_(1);                  // UIButtonTypeSystem
@@ -198,6 +197,33 @@ if (cls("SBApplication")) {
       btn.addTarget_action_forControlEvents_(app, "openURL:", TOUCH_UP_INSIDE);
       host.addSubview_(btn);
       log("AppDataApp: floating button shown on", bid);
+      return true;
+    }
+    function attach(vc) {
+      var view = safe(function () { return vc.view(); }, null);
+      if (!view) return;
+      attachWindow(safe(function () { return view.window(); }, null));   // only the window: one button for the whole app
+    }
+
+    // The app is already on screen when the tweak comes in, its viewDidAppear: has run: ask it for its windows now
+    // and retry a few times while there is none.
+    function attachNow() {
+      var app = safe(function () { return cls("UIApplication").sharedApplication(); }, null);
+      if (!app) return false;
+      var wins = safe(function () { return app.windows(); }, null);
+      var n = wins ? safe(function () { return wins.length; }, 0) : 0;
+      for (var i = 0; i < n; i++) {
+        var w = wins[i];
+        if (!w) continue;
+        if (safe(function () { return w.viewWithTag_(TAG_BTN); }, null)) return true;   // already there
+        if (attachWindow(w)) return true;
+      }
+      return false;
+    }
+    var gTries = 0;
+    function retryAttach() {
+      if (gTries++ >= 24) return;
+      if (!attachNow()) after(0.5, retryAttach);
     }
 
     // ---------------- hooks ----------------
@@ -216,5 +242,6 @@ if (cls("SBApplication")) {
     });
 
     log("AppDataApp hooks: viewDidAppear", hVC, "openURL", hURL);
+    after(0.2, retryAttach);
   }
 }

@@ -47,7 +47,7 @@ https://raw.githubusercontent.com/blueskycrb/jinsb-source-appdata/main/repo.json
    - **Clear Caches**：清空该 App 自己的 `Library/Caches` 与 `tmp`
    - **Close**：关闭面板
 
-它只在已注入的 App 进程内工作（hook `UIViewController -viewDidAppear:` 挂按钮，hook `UIApplication -openURL:` 分派按钮点击），对 App 自身只是多一个悬浮按钮。jinsb 内置源从 ci-12 起也自带这个包，不必添加本源。
+它只在已注入的 App 进程内工作（脚本启动后立刻经主队列取 `UIApplication -windows` 把按钮挂到窗口，之后用 `UIViewController -viewDidAppear:` 补挂；按钮点击经 `UIApplication -openURL:` 分派），对 App 自身只是多一个悬浮按钮。jinsb 内置源从 ci-14 起自带这个包的最新版，不必添加本源。
 
 > 注意：原版 **AppData**（长按主屏图标那一个）是 SpringBoard 插件，只能在 SpringBoard 里用；把它勾给普通 App 不会有任何效果。「应用」页里原版 AppData 不会出现，只有 `AppData (in-app)` 会出现。
 
