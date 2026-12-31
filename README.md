@@ -33,6 +33,24 @@ https://raw.githubusercontent.com/blueskycrb/jinsb-source-appdata/main/repo.json
 
 日志页里会有 `[JS com.blueskycrb.appdata] ...` 行（面板打开、按钮点击、清理结果等）。
 
+## 应用内版：AppData (in-app)
+
+本源的第二个包 **AppData (in-app)**（`app: "*"`，需要 jinsb ci-12 或更新）跑在普通 App 里，而不是 SpringBoard：
+
+1. jinsb →「应用」页 → 选任意 App（比如抖音、丰巢）→ 页面里的 `AppData (in-app)` 开关保持打开 → 点 **Inject**。
+2. 进入该 App 后，屏幕右侧中间有一个蓝色 **AD** 圆钮；点它弹出面板：
+   - App 名称、版本（build）
+   - Bundle ID、Data container（`$HOME`）、Bundle container
+   - Caches + tmp 当前条目数
+3. 面板按钮：
+   - **Copy Bundle ID**：复制到剪贴板
+   - **Clear Caches**：清空该 App 自己的 `Library/Caches` 与 `tmp`
+   - **Close**：关闭面板
+
+它只在已注入的 App 进程内工作（hook `UIViewController -viewDidAppear:` 挂按钮，hook `UIApplication -openURL:` 分派按钮点击），对 App 自身只是多一个悬浮按钮。jinsb 内置源从 ci-12 起也自带这个包，不必添加本源。
+
+> 注意：原版 **AppData**（长按主屏图标那一个）是 SpringBoard 插件，只能在 SpringBoard 里用；把它勾给普通 App 不会有任何效果。「应用」页里原版 AppData 不会出现，只有 `AppData (in-app)` 会出现。
+
 ## 与原版 AppData 的差异
 
 jinsb 的脚本不能把 block 传给 SpringBoard，所以：
