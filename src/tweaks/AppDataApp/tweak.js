@@ -78,10 +78,16 @@ if (cls("SBApplication")) {
       if (gInfo && gInfo.countLabel) safe(function () { gInfo.countLabel.setText_(String(cacheCount()) + " item(s)"); });
     }
 
+    var gHost = null;
     function onButton(btn) {
-      if (!gInfo) return;
       var t = str(function () { return btn.titleLabel().text(); }, "");
       log("AppDataApp: button", t);
+      if (t === "AD") {                      // the floating button: open the panel on its window (or refresh it)
+        var host = gHost || safe(function () { return btn.superview(); }, null);
+        if (host) openPanel(host);
+        return;
+      }
+      if (!gInfo) return;
       if (t.indexOf("Bundle ID") >= 0) {
         safe(function () { cls("UIPasteboard").generalPasteboard().setString_(bid); });
         setStatus("Bundle ID copied");
@@ -196,6 +202,7 @@ if (cls("SBApplication")) {
       btn.setFrame_([W - 56, H / 2 - 22, 44, 44]);
       btn.addTarget_action_forControlEvents_(app, "openURL:", TOUCH_UP_INSIDE);
       host.addSubview_(btn);
+      gHost = host;
       log("AppDataApp: floating button shown on", bid);
       return true;
     }

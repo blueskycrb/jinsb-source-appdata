@@ -1,12 +1,15 @@
 {
   "id": "com.blueskycrb.appdata.app",
   "name": "AppData (in-app)",
-  "version": "1.0",
+  "version": "1.1",
   "author": "blueskycrb (AppData by Fouad Raheb)",
   "section": "Apps",
   "app": "*",
   "description": "The in-app part of AppData: an 'AD' button on the right edge of the target app opens a panel with its bundle id, version, bundle and data containers, and buttons to copy the bundle id and clear the app's Caches and tmp folders. Offered in every app you inject from the Apps tab.",
   "prefs": [
-    { "kind": "note", "title": "Runs in every app injected from the Apps tab. The Home Screen AppData (long-press an app icon) is the separate 'AppData' package and needs SpringBoard injected from the Log tab." }
+    {
+      "kind": "note",
+      "title": "Runs in every app injected from the Apps tab. The Home Screen AppData (long-press an app icon) is the separate 'AppData' package and needs SpringBoard injected from the Log tab."
+    }
   ]
 }
