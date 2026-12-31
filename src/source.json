@@ -1,0 +1,5 @@
+{
+  "name": "AppData",
+  "description": "A port of Fouad Raheb's AppData tweak for jinsb: long-press an app icon, tap AppData, and a panel shows the app's bundle id, version, badge and container paths, with buttons to copy the bundle id and clear its caches.",
+  "icon": "icon.png"
+}

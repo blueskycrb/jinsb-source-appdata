@@ -1,0 +1,11 @@
+{
+  "id": "com.blueskycrb.appdata",
+  "name": "AppData",
+  "version": "1.0",
+  "author": "blueskycrb (port of Fouad Raheb's AppData)",
+  "section": "Home Screen",
+  "description": "Long-press an app icon on the Home Screen and pick AppData: a panel shows the app's bundle id, version, badge and bundle / data container paths, and lets you copy the bundle id or clear the app's caches and tmp files.",
+  "prefs": [
+    { "kind": "note", "title": "SpringBoard tweak: it does nothing in an ordinary app. After installing, keep it switched on in the Tweaks tab and inject SpringBoard (the Log tab)." }
+  ]
+}
